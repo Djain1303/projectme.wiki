@@ -16,27 +16,26 @@ define(['UWA/Controls/Scroller', 'DS/UIKIT/Autocomplete'], function (ScrollerObj
                 'items': [
                     {
                         value : 'Rajasthan',
-                        cities : [
+                        'cities' : {'items': [
                             {value : 'Jaipur'},
                             {value : 'Kota'},
                             {value : 'Udaipur'}
-                        ]
+                        ]}
                     },
                     { 
                         value : 'Maharashtra',
-                        cities : [
+                        'cities' : {'items' : [
                             {value : 'Mumbai'},
                             {value : 'Pune'},
                             {value : 'Nagpur'}
-                        ]
+                        ]}
                     },
                     { 
                         value : 'Karnataka',
-                        cities : [
-                            {value : 'Mumbai'},
-                            {value : 'Pune'},
-                            {value : 'Nagpur'}
-                        ]
+                        'cities' : {'items' : [
+                            {value : 'Bangalore'},
+                            {value : 'Mysore'}
+                        ]}
                     }
                 ]
             }
@@ -69,25 +68,31 @@ define(['UWA/Controls/Scroller', 'DS/UIKIT/Autocomplete'], function (ScrollerObj
                 'class': 'row'
             }).inject(formContainer);
 
+            var city, cityDataset;
             var autocompleteState = new Autocomplete({
                 showSuggestsOnFocus: true,
                 placeholder: 'Choose a State...',
                 multiSelect: true,
                 events: {
-                    onSelect: function() {
-                        window.alert(autocompleteState.getName());
+                    onSelect: function(items) {
+                        city = items.cities;
+                        cityDataset = JSON.stringify(city);
+                        // window.alert(city);
+                        window.alert(cityDataset);
                     }
                 }
             });
-            // var autocompleteCity = new Autocomplete({
-            //     showSuggestsOnFocus: true,
-            //     placeholder: 'Choose a City...',
-            //     multiSelect: true
-            // });
+            window.alert(cityDataset);
+            var autocompleteCity = new Autocomplete({
+                showSuggestsOnFocus: true,
+                placeholder: 'Choose a City...',
+                multiSelect: true
+            });
 
             autocompleteState.addDataset(stateDataset);
-            // autocompleteCity.addDataset(cityDataset);
+            autocompleteCity.addDataset(cityDataset);
             autocompleteState.inject(rowElement);
+            autocompleteCity.inject(rowElement);
         }
     }
     return DJN5Widget;
