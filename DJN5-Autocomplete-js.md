@@ -39,6 +39,9 @@ define(['UWA/Controls/Scroller', 'DS/UIKIT/Autocomplete'], function (ScrollerObj
                     }
                 ]
             }
+            $.getJSON('DJN5Test.json', function(data){
+                window.alert(data);
+            });
 
             var formContainer = UWA.createElement('div', {
                 'id': 'formPreview',
@@ -52,6 +55,7 @@ define(['UWA/Controls/Scroller', 'DS/UIKIT/Autocomplete'], function (ScrollerObj
                 showSuggestsOnFocus: true,
                 placeholder: 'Choose a movie...',
                 events: {
+                    //isEmpty validation
                     onBlur: function() {
                         if (autocompleteMovie.isEmpty()) {
                             window.alert("Autocomplete can't be empty");
@@ -68,21 +72,34 @@ define(['UWA/Controls/Scroller', 'DS/UIKIT/Autocomplete'], function (ScrollerObj
                 'class': 'row'
             }).inject(formContainer);
 
-            var city, cityDataset;
             var autocompleteState = new Autocomplete({
                 showSuggestsOnFocus: true,
                 placeholder: 'Choose a State...',
                 multiSelect: true,
                 events: {
+                    //populate city autocomplete with corresponding dataset
                     onSelect: function(items) {
-                        city = items.cities;
-                        cityDataset = JSON.stringify(city);
-                        // window.alert(city);
-                        window.alert(cityDataset);
+                        cityDataset = items.cities;
+                        autocompleteCity.addDataset(cityDataset);
+                    },
+                    //remove cities from city dataset corresponding to unselected State
+                    onUnselect: function(items){                       
+                        removeCity = items.cities.items;
+                        for(i=0; i < removeCity.length; i++){
+                            for(j =0; j < autocompleteCity.selectedItems.length; j++){
+                                if(removeCity[i].value === autocompleteCity.selectedItems[j].value){
+                                    autocompleteCity.toggleSelect(autocompleteCity.selectedItems[j]);
+                                }
+                            }
+                        }
+                        for(i=0; i < autocompleteCity.datasets.length; i++){
+                            if(removeCity[0].value === autocompleteCity.datasets[i].items[0].value){
+                                autocompleteCity.datasets.splice(i, 1);
+                            }
+                        }
                     }
                 }
             });
-            window.alert(cityDataset);
             var autocompleteCity = new Autocomplete({
                 showSuggestsOnFocus: true,
                 placeholder: 'Choose a City...',
@@ -90,7 +107,6 @@ define(['UWA/Controls/Scroller', 'DS/UIKIT/Autocomplete'], function (ScrollerObj
             });
 
             autocompleteState.addDataset(stateDataset);
-            autocompleteCity.addDataset(cityDataset);
             autocompleteState.inject(rowElement);
             autocompleteCity.inject(rowElement);
         }
