@@ -48,22 +48,23 @@ define(["UWA/Core",'UWA/Controls/Scroller', 'DS/UIKIT/Autocomplete', 'DS/UIKIT/I
                 minLengthBeforeSearch : 1,
                 showSuggestsOnFocus : false,
                 allowFreeInput : true,
+                noResultsMessage : "",
                 events: {
                     // Spinner and datacall
                     onKeyUp: function() {
-                        // setTimeout(function(){
-                            spinner.show();
+                        spinner.show();
+                        if(autocompleteMovie.datasets.length){
+                            autocompleteMovie.datasets.splice(0, autocompleteMovie.datasets.length);
+                        }
+                        setTimeout(function(){
                             UWA.Data.getJson("https://widgetfactorydev.extranet.3ds.com/apps2/PATHProject/common/js/movieDatasetDJN5.json", function(data){
                                 //widget.getElement(".autocomplete-suggests >ul").empty();
                                 
                                 movieDataset =  data;
-                                if(autocompleteMovie.datasets.length){
-                                    autocompleteMovie.datasets.splice(0, autocompleteMovie.datasets.length);
-                                }
                                 spinner.hide();
                                 autocompleteMovie.addDataset(movieDataset);
                             });
-                        // }, 3000);
+                        }, 3000);
                     }
                 }
             });
